@@ -25,10 +25,9 @@ $kanallar = [ordered]@{
   'Sinema TV 1002'            = @('SİNEMA.1002.HD.tr','SİNEMA.1002.tr')
   'Film Screen International' = @('FILMSCREEN.INTERNATIONAL.tr')
 }
-# Kanal adi -> D-Smart'taki adi. Ilk ikisi yalnizca D-Smart'tan gelir; digerlerinde bosluklari doldurur.
-$dsmartAsil = @('Dizi Smart Max', 'Movie Smart Türk')
+# Kanal adi -> D-Smart'taki adi. D-Smart yalnizca bosluklari doldurur.
+$dsmartAsil = @()
 $dsmart = [ordered]@{
-  'Dizi Smart Max' = 'Dizi Smart Max'; 'Movie Smart Türk' = 'MovieSmart Türk'
   'FX' = 'FX'; 'Sinema TV' = 'Sinema TV'; 'Sinema TV 2' = 'Sinema TV 2'
   'Sinema TV Aksiyon' = 'Sinema TV Aksiyon'; 'Sinema TV Aksiyon 2' = 'Sinema TV Aksiyon 2'
   'Sinema TV Aile' = 'Sinema TV Aile'; 'Sinema TV Aile 2' = 'Sinema TV Aile 2'
