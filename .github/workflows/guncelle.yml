@@ -1,0 +1,62 @@
+# Yayin akisini her gun GitHub'in sunucusunda indirir ve GitHub Pages'te yayinlar.
+# Ucretsizdir; Claude veya sizin bilgisayariniz gerekmez.
+name: Yayin akisini guncelle
+
+on:
+  schedule:
+    - cron: '0 3 * * *'    # Her gun 06:00 (Turkiye saati)
+    - cron: '0 15 * * *'   # Her gun 18:00 (Turkiye saati)
+  workflow_dispatch:       # Actions sekmesinden elle de calistirilabilir
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  indir:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Yayin akisini indir
+        shell: powershell
+        run: .\guncelle.ps1
+
+      # GitHub, 60 gun hic degisiklik olmayan depolarda zamanlanmis isleri durdurur.
+      # Her calismada kucuk bir dosya guncellenir, boylece depo hep aktif kalir.
+      - name: Son guncelleme zamanini kaydet
+        shell: bash
+        run: |
+          date -u '+%Y-%m-%d %H:%M UTC' > son-guncelleme.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add son-guncelleme.txt
+          git commit -m "Yayin akisi guncellendi" || echo "Degisiklik yok"
+          git push || echo "Gonderilemedi"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sayfa
+          path: site
+
+  yayinla:
+    needs: indir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sayfa
+          path: site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
